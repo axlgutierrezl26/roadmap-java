@@ -387,6 +387,84 @@ public class Exercise01 {
         System.out.println(filterEmployee15_1);
         System.out.println(filterEmployee15);
 
+        // 16
+
+        List<String> filterEmployee16 = employees.stream()
+                .flatMap(employee -> employee.getProjects().stream())
+                .sorted(Comparator.comparingDouble(Project::getBudget).reversed())
+                .map(project -> project.getName() + " " + project.getBudget())
+                .distinct()
+                .limit(5)
+                .toList();
+
+
+        System.out.println(filterEmployee16);
+
+        // 17
+        Map<String, List<Employee>> filterEmployee17 = employees.stream()
+                .collect(Collectors.groupingBy(Employee::getCity,
+                        Collectors.toList()
+                ));
+
+        System.out.println(filterEmployee17);
+
+        // 18
+
+        Map<String, List<Double>> filterEmployee18_1 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getDepartment,
+                        Collectors.mapping(Employee::getSalary, Collectors.toList())
+                ));
+
+        Map<String, Double> filterEmployee18 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getDepartment,
+                        Collectors.averagingDouble(Employee::getSalary)
+                ));
+
+        System.out.println(filterEmployee18_1);
+        System.out.println(filterEmployee18);
+
+        // 19
+
+        Map<String, List<String>> filterEmployee19_1 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getCountry,
+                        Collectors.mapping(Employee::getName, Collectors.toList())
+                ));
+
+        // No optimum
+        Map<String, List<String>> filterEmployee19_2 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getCountry,
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                list -> list.stream().map(Employee::getName).toList()
+                        )
+                ));
+
+        Map<String, Long> filterEmployee19 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getCountry,
+                        Collectors.counting()
+                ));
+
+
+        System.out.println(filterEmployee19_1);
+        System.out.println(filterEmployee19_2);
+        System.out.println(filterEmployee19);
+
+
+        // 20
+        Map<Boolean, List<String>> filterEmployee20 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::isActive,
+                        Collectors.mapping(employee -> employee.getName()+" "+employee.isActive(),Collectors.toList())
+                ));
+
+        System.out.println(filterEmployee20);
+
+
     }
 
     static class Employee {
