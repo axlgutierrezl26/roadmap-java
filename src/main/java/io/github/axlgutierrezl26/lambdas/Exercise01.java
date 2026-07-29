@@ -1,6 +1,7 @@
 package io.github.axlgutierrezl26.lambdas;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -459,12 +460,269 @@ public class Exercise01 {
         Map<Boolean, List<String>> filterEmployee20 = employees.stream()
                 .collect(Collectors.groupingBy(
                         Employee::isActive,
-                        Collectors.mapping(employee -> employee.getName()+" "+employee.isActive(),Collectors.toList())
+                        Collectors.mapping(employee -> employee.getName() + " " + employee.isActive(), Collectors.toList())
                 ));
 
         System.out.println(filterEmployee20);
 
+        // 21
+        Map<Boolean, List<String>> filterEmployee21 = employees.stream()
+                .collect(Collectors.partitioningBy(
+                        emp -> emp.getSalary() <= 6000,
+                        Collectors.mapping(employee -> employee.getName() + " - " + employee.getSalary(), Collectors.toList())
+                ));
 
+
+        System.out.println(filterEmployee21.get(true));
+        System.out.println(filterEmployee21.get(false));
+
+        // 22
+
+        Map<String, List<Double>> filterEmployee22_1 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getCity,
+                        () -> new TreeMap<>(Comparator.reverseOrder()),
+                        Collectors.collectingAndThen(
+                                Collectors.mapping(Employee::getSalary, Collectors.toList()),
+                                list -> list.stream()
+                                        .sorted(Comparator.comparingDouble(Double::doubleValue).reversed())
+                                        .toList()
+
+                        )
+                ));
+
+
+        Map<String, List<String>> filterEmployee22_2 = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getCity,
+                        () -> new TreeMap<>(Comparator.reverseOrder()),
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                list -> list.stream()
+                                        .sorted(Comparator.comparingDouble(Employee::getSalary).reversed())
+                                        .map(employee -> employee.getName() + " " + employee.getSalary())
+                                        .toList()
+                        )
+                ));
+
+        Map<String, Double> filterEmployee22 = employees.stream()
+                .collect(Collectors.groupingBy(Employee::getCity,
+                        () -> new TreeMap<>(Comparator.reverseOrder()),
+                        Collectors.summingDouble(Employee::getSalary)
+                ));
+
+        System.out.println(filterEmployee22_1);
+        System.out.println(filterEmployee22_2);
+        System.out.println(filterEmployee22);
+
+
+        // 23
+
+        String filterEmployee23_1 = employees.stream()
+                .min(Comparator.comparing(Employee::getHireDate))
+                .map(Employee::getName)
+                .orElse("");
+
+        List<String> filterEmployee23 = employees.stream()
+                .sorted(Comparator.comparing(Employee::getHireDate))
+                .map(employee -> employee.getName() + " " + employee.getHireDate())
+                .toList();
+
+        System.out.println(filterEmployee23_1);
+        System.out.println(filterEmployee23);
+
+        // 24
+
+        String filterEmployee24_1 = employees.stream()
+                .max(Comparator.comparing(Employee::getHireDate))
+                .map(Employee::getName)
+                .orElse("");
+
+        List<String> filterEmployee24 = employees.stream()
+                .sorted(Comparator.comparing(Employee::getHireDate).reversed())
+                .map(employee -> employee.getName() + " " + employee.getHireDate())
+                .toList();
+
+        System.out.println(filterEmployee24_1);
+        System.out.println(filterEmployee24);
+
+        // 25
+
+        List<String> filterEmployee25 = employees.stream()
+                .map(employee -> {
+                    int yearsToJob = LocalDate.now().getYear() - employee.getHireDate().getYear();
+                    return employee.getName() + " - " + employee.getHireDate() + " " + yearsToJob;
+                })
+                .toList();
+
+        Double filterEmployee25_1 = employees.stream()
+                .map(employee -> LocalDate.now().getYear() - employee.getHireDate().getYear())
+                .collect(Collectors.averagingInt(Integer::intValue));
+
+
+        List<String> filterEmployee25_2 = employees.stream()
+                .map(employee -> {
+                    long yearsToJob = ChronoUnit.YEARS.between(employee.getHireDate(), LocalDate.now());
+                    return employee.getName() + " - " + employee.getHireDate() + " (" + yearsToJob + " años)";
+                })
+                .toList();
+
+
+        Double filterEmployee25_3 = employees.stream()
+                .mapToInt(employee -> (int) ChronoUnit.YEARS.between(employee.getHireDate(), LocalDate.now()))
+                .average()
+                .orElse(0.0);
+
+        System.out.println(filterEmployee25);
+        System.out.println(filterEmployee25_1);
+
+
+        System.out.println(filterEmployee25_2);
+        System.out.println(filterEmployee25_3);
+
+        // 26
+
+        Employee filterEmployee26 = employees.stream()
+                .filter(employee -> employee.getName().startsWith("A"))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+//                .orElseThrow(() -> EmployeeNotFoundException::new);
+
+        System.out.println(filterEmployee26);
+
+        // 27
+
+        Employee filterEmployee27_1 = employees.stream()
+                .sorted(Comparator.comparingDouble(Employee::getSalary).reversed())
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+
+        Employee filterEmployee27 = employees.stream()
+                .max(Comparator.comparingDouble(Employee::getSalary))
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+
+        List<String> filterEmployee27_2 = employees.stream()
+                .sorted(Comparator.comparingDouble(Employee::getSalary).reversed())
+                .map(employee -> employee.getName() + " - " + employee.getSalary())
+                .toList();
+
+
+        System.out.println(filterEmployee27_1);
+        System.out.println(filterEmployee27);
+        System.out.println(filterEmployee27_2);
+
+        // 28
+
+        DoubleSummaryStatistics filterEmployee28 = employees.stream()
+                .collect(Collectors.summarizingDouble(Employee::getSalary));
+
+        System.out.println(filterEmployee28.getMax() - filterEmployee28.getMin());
+
+        // 29
+
+        double totalFilterEmployee29 = employees.stream().filter(Employee::isActive).mapToDouble(Employee::getSalary).sum();
+
+        List<Double> filterEmployee29 = employees.stream()
+                .filter(Employee::isActive)
+                .map(employee -> (employee.getSalary() / totalFilterEmployee29) * 100)
+                .toList();
+
+        System.out.println(filterEmployee29);
+
+
+        List<Double> filterEmployee29_1 = employees.stream()
+                .filter(Employee::isActive)
+                .collect(Collectors.teeing(
+                        Collectors.toList(),
+                        Collectors.summingDouble(Employee::getSalary),
+                        (activeList, totalSalary) -> activeList.stream()
+                                .map(emp -> totalSalary == 0.0 ? 0.00 : ((emp.getSalary() / totalSalary) * 100))
+                                .toList()
+                ));
+
+        System.out.println(filterEmployee29_1);
+
+        // 30
+
+        Map<String, Long> filterEmployee30 = employees.stream()
+                .collect(Collectors.teeing(
+                        Collectors.groupingBy(Employee::getDepartment, Collectors.counting()),
+                        Collectors.counting(),
+                        (mapByDepartment, total) -> mapByDepartment.entrySet().stream()
+                                .collect(Collectors.toMap(
+                                        Map.Entry::getKey, // entry -> entry.getKey()
+                                        entry -> total == 0 ? 0 : ((entry.getValue() * 100) / total)
+                                ))
+                ));
+
+        System.out.println(filterEmployee30);
+
+        // 31
+
+        Double filterEmployee31 = employees.stream()
+                .flatMap(employee -> employee.getProjects().stream())
+                .reduce(
+                        0.0,
+                        (acc, project) -> acc + project.getBudget(),
+                        Double::sum
+                );
+
+        System.out.println(filterEmployee31);
+
+        // 32
+
+        Double filterEmployee32 = employees.stream()
+                .reduce(
+                        0.0,
+                        (acc, emp) -> acc + emp.getSalary(),
+                        Double::sum
+                );
+
+        System.out.println(filterEmployee32);
+
+        // 33
+
+        String filterEmployee33 = employees.stream()
+                .reduce((emp1, emp2) -> emp1.getProjects().size() > emp2.getProjects().size() ? emp1 : emp2)
+                .map(employee -> employee.getName() + " - " + employee.getProjects().size())
+                .orElse("");
+
+        System.out.println(filterEmployee33);
+
+        // 34
+
+        String filterEmployee34 = employees.stream()
+                .map(Employee::getName)
+                .reduce((emp1, emp2) -> emp1.concat(", ").concat(emp2))
+                .orElse("");
+
+        System.out.println(filterEmployee34);
+
+        // 35
+
+        Map<String, List<Double>> filterEmployee35_1 = employees.stream()
+                .flatMap(employee -> employee.getProjects().stream())
+                .collect(Collectors.groupingBy(Project::getName,
+                        Collectors.mapping(Project::getBudget, Collectors.toList())
+                ));
+
+        Map<String, Double> filterEmployee35 = employees.stream()
+                .flatMap(employee -> employee.getProjects().stream())
+                .collect(Collectors.groupingBy(Project::getName,
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                list -> list.stream()
+                                        .reduce(
+                                                0.0,
+                                                (acc, value) -> acc + value.getBudget(),
+                                                Double::sum
+                                        )
+                        )
+
+                ));
+
+        System.out.println(filterEmployee35_1);
+        System.out.println(filterEmployee35);
     }
 
     static class Employee {
