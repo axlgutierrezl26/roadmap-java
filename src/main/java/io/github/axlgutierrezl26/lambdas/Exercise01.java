@@ -721,6 +721,24 @@ public class Exercise01 {
 
                 ));
 
+        List<Integer> numbers = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9);
+
+        List<Integer> numbersPar = numbers.stream()
+                .filter(number -> number % 2 == 0)
+                .toList();
+
+        Integer numbersParTotal = numbers.stream()
+                .filter(number -> number % 2 == 0)
+                .reduce(
+                        0,
+                        Integer::sum, // (acc, number1) -> acc + number1
+                        Integer::sum
+                );
+
+        System.out.println(numbersPar);
+        System.out.println(numbersParTotal);
+
+
         System.out.println(filterEmployee35_1);
         System.out.println(filterEmployee35);
     }
