@@ -220,7 +220,7 @@ public class Exercise02 {
         // ex.m13FlatMap(employees);
         // ex.m14GroupBy(employees);
 
-        ex.m15Order();
+        ex.m15Order(); // 12
 
     }
 
